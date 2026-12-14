@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+build/
+dist/
+*.spec
+ffmpeg.exe
+*.zip
+*.log
+bin/
+*.exe
+*.dll

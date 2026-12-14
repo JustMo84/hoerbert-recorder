@@ -1,0 +1,14 @@
+# hörbert-Recorder – benötigte Pakete (Windows 10/11, Python 3.10 – 3.13)
+PySide6>=6.6
+numpy>=1.24
+PyAudioWPatch>=0.2.12
+
+# SMTC (Titel/Interpret aus Windows) – modernes PyWinRT, Python 3.9 – 3.13+
+winrt-runtime>=2.0
+winrt-Windows.Foundation>=2.0
+winrt-Windows.Foundation.Collections>=2.0
+winrt-Windows.Media.Control>=2.0
+# Alternative nur für Python <= 3.12:  winsdk
+
+# Nur zum Bauen einer .exe:
+# pyinstaller>=6.0
