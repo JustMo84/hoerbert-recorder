@@ -1,0 +1,8 @@
+# Keine Verzeichnis-Auflistung
+Options -Indexes
+DirectoryIndex index.php
+
+# Konfiguration, Datenbank und Logs nie direkt ausliefern
+<FilesMatch "^(config(\.sample)?\.php|README\.md|.*\.(sqlite|sqlite-wal|sqlite-shm|log|lock))$">
+    Require all denied
+</FilesMatch>
