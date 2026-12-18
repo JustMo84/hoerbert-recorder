@@ -7,6 +7,7 @@ define('DATA_DIR', APP_ROOT . '/data');
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/text.php';
 require_once __DIR__ . '/classifier.php';
+require_once __DIR__ . '/requirements.php';
 require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/sources.php';
 require_once __DIR__ . '/fetcher.php';
@@ -47,6 +48,8 @@ const DEFAULT_SETTINGS = [
     'adzuna_countries'=> 'de,es,nl,at,fr,it,pl,be,gb',
     'himalayas_pages' => '10',
     'custom_feeds'    => '',
+    'req_rules'       => "# Ein Begriff pro Zeile. Treffer nur, wenn er bei den ANFORDERUNGEN steht,\n# z. B. „3 Jahre Erfahrung in Kanzleien“ – unter „von Vorteil“ zählt es nicht.\n# Mit ! davor zählt jede Erwähnung in der Anzeige (z. B. !kanzlei).\nkanzlei\nlaw firm\nlegal industry\nlegal sector\nrechtsanwalt\nsteuerberatung\nwirtschaftsprüfung\nbufete\ndespacho de abogados",
+    'max_years'       => '',
 ];
 
 function setting(string $key): string

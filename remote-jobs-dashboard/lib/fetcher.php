@@ -13,6 +13,8 @@ function fetch_context(): array
         'adzuna_app_key'    => trim(setting('adzuna_app_key')),
         'adzuna_countries'  => setting_list('adzuna_countries'),
         'himalayas_pages'   => (int)setting('himalayas_pages'),
+        'req_rules'         => parse_requirement_rules(setting('req_rules')),
+        'max_years'         => trim(setting('max_years')) === '' ? null : max(0, (int)setting('max_years')),
         'custom_feeds'      => array_values(array_filter(array_map('trim', preg_split('/\R/', setting('custom_feeds'))))),
     ];
 }
@@ -82,7 +84,7 @@ function store_job(array $job, array $ctx): bool
         usleep(200000);
     }
 
-    [$verdict, $reasons, $lang, $langOk] = evaluate_job($job, $ctx);
+    $e = evaluate_job($job, $ctx);
 
     $key = dedup_key($job['title'], $job['company']);
     $dup = db()->prepare('SELECT id FROM jobs WHERE dedup_key = ? AND duplicate_of IS NULL AND first_seen > ? LIMIT 1');
@@ -90,13 +92,13 @@ function store_job(array $job, array $ctx): bool
     $dupOf = $dup->fetchColumn() ?: null;
 
     db()->prepare('INSERT INTO jobs(uid, source, title, company, url, location, description, tags, salary, published_at,
-            first_seen, last_seen, dedup_key, duplicate_of, verdict, reasons, language, lang_ok)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+            first_seen, last_seen, dedup_key, duplicate_of, verdict, reasons, language, lang_ok, req_ok)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
         ->execute([
             $uid, $job['source'], mb_substr(trim($job['title']), 0, 300), mb_substr(trim((string)$job['company']), 0, 200),
             $job['url'], mb_substr(trim((string)$job['location']), 0, 300), mb_substr((string)$job['description'], 0, 60000),
             mb_substr((string)$job['tags'], 0, 500), (string)$job['salary'], $job['published_at'] ?: $now,
-            $now, $now, $key, $dupOf, $verdict, json_encode($reasons, JSON_UNESCAPED_UNICODE), $lang, $langOk ? 1 : 0,
+            $now, $now, $key, $dupOf, $e['verdict'], json_encode($e['reasons'], JSON_UNESCAPED_UNICODE), $e['lang'], (int)$e['lang_ok'], (int)$e['req_ok'],
         ]);
     return $dupOf === null;
 }
@@ -105,7 +107,14 @@ function evaluate_job(array $job, array $ctx): array
 {
     $c = classify_job($job, $ctx['home_countries']);
     $l = language_check($job, $ctx['languages'] ?: ['de', 'en', 'es']);
-    return [$c['verdict'], array_merge($c['reasons'], $l['reasons']), $l['lang'], $l['ok']];
+    $q = requirement_check($job, $ctx['req_rules'], $ctx['max_years']);
+    return [
+        'verdict' => $c['verdict'],
+        'reasons' => array_merge($c['reasons'], $l['reasons'], $q['reasons']),
+        'lang'    => $l['lang'],
+        'lang_ok' => $l['ok'],
+        'req_ok'  => $q['ok'],
+    ];
 }
 
 /** Alle gespeicherten Jobs neu bewerten (z. B. nach geänderten Einstellungen) */
@@ -113,11 +122,11 @@ function reclassify_all(): int
 {
     $ctx = fetch_context();
     $rows = db()->query('SELECT id, source, title, location, description, tags FROM jobs')->fetchAll();
-    $up = db()->prepare('UPDATE jobs SET verdict = ?, reasons = ?, language = ?, lang_ok = ? WHERE id = ?');
+    $up = db()->prepare('UPDATE jobs SET verdict = ?, reasons = ?, language = ?, lang_ok = ?, req_ok = ? WHERE id = ?');
     db()->beginTransaction();
     foreach ($rows as $row) {
-        [$verdict, $reasons, $lang, $ok] = evaluate_job($row, $ctx);
-        $up->execute([$verdict, json_encode($reasons, JSON_UNESCAPED_UNICODE), $lang, $ok ? 1 : 0, $row['id']]);
+        $e = evaluate_job($row, $ctx);
+        $up->execute([$e['verdict'], json_encode($e['reasons'], JSON_UNESCAPED_UNICODE), $e['lang'], (int)$e['lang_ok'], (int)$e['req_ok'], $row['id']]);
     }
     db()->commit();
     return count($rows);

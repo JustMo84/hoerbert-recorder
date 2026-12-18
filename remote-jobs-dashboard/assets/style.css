@@ -81,8 +81,8 @@ legend { font-weight: 600; font-size: 14px; }
 .reasons { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 5px; }
 .reasons li { padding: 5px 9px; border-radius: 6px; background: var(--grey-bg); }
 .reasons li::before { margin-right: 6px; }
-.r-hybrid, .r-region, .r-lang, .r-canary { background: var(--red-bg) !important; }
-.r-hybrid::before, .r-region::before, .r-lang::before, .r-canary::before { content: "✗"; color: var(--red); }
+.r-hybrid, .r-region, .r-lang, .r-canary, .r-req { background: var(--red-bg) !important; }
+.r-hybrid::before, .r-region::before, .r-lang::before, .r-canary::before, .r-req::before { content: "✗"; color: var(--red); }
 .r-hybrid_weak, .r-region_weak { background: var(--amber-bg) !important; }
 .r-hybrid_weak::before, .r-region_weak::before { content: "?"; color: var(--amber); font-weight: 700; }
 .r-remote, .r-europe { background: var(--green-bg) !important; }

@@ -13,7 +13,7 @@ $sql = [
     'star'   => 'UPDATE jobs SET starred = 1 - starred WHERE id = ?',
     'hide'   => 'UPDATE jobs SET hidden = 1 WHERE id = ?',
     'unhide' => 'UPDATE jobs SET hidden = 0 WHERE id = ?',
-    'remote' => "UPDATE jobs SET manual_verdict = 'remote', lang_ok = 1 WHERE id = ?",
+    'remote' => "UPDATE jobs SET manual_verdict = 'remote' WHERE id = ?",
     'hybrid' => "UPDATE jobs SET manual_verdict = 'hybrid' WHERE id = ?",
     'reset'  => 'UPDATE jobs SET manual_verdict = NULL WHERE id = ?',
 ][$_POST['a'] ?? ''] ?? null;

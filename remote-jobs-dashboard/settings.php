@@ -19,6 +19,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash("Suchprofil gespeichert, $n Jobs neu bewertet. Neue Suchbegriffe greifen beim nächsten Abruf.");
                 break;
 
+            case 'requirements':
+                set_setting('req_rules', trim(str_replace("\r", '', (string)($_POST['req_rules'] ?? ''))));
+                $y = trim((string)($_POST['max_years'] ?? ''));
+                set_setting('max_years', $y === '' ? '' : (string)max(0, min(30, (int)$y)));
+                $n = reclassify_all();
+                flash("Anforderungs-Filter gespeichert, $n Jobs neu bewertet.");
+                break;
+
             case 'sources':
                 $sel = array_values(array_intersect((array)($_POST['sources'] ?? []), array_keys(SOURCES)));
                 set_setting('sources', implode(',', $sel));
@@ -114,6 +122,23 @@ page_header('Einstellungen', 'settings.php');
       <?php endforeach ?>
       <small>Anzeigen in anderen Sprachen – oder solche, die z. B. fließend Französisch/Niederländisch verlangen – landen im Tab „Andere Sprache“.</small>
     </fieldset>
+    <button class="btn primary">Speichern &amp; neu bewerten</button>
+  </form>
+</section>
+
+<section class="card" id="requirements">
+  <h2>🎓 Anforderungs-Filter</h2>
+  <p class="hint">Sortiert Jobs aus, die etwas <strong>voraussetzen</strong>, das nicht passt – z. B. „3 Jahre Erfahrung in Kanzleien“.
+    Steht derselbe Begriff nur unter „Nice to have“ / „von Vorteil“, bleibt der Job drin (mit Hinweis).
+    Aussortierte Jobs findest du im Tab „🎓 Anforderungen passen nicht“.</p>
+  <form method="post">
+    <?= csrf_field() ?><input type="hidden" name="action" value="requirements"><input type="hidden" name="anchor" value="requirements">
+    <label>Ausschluss-Begriffe <small>(einer pro Zeile · findet auch Wortformen: „kanzlei“ → „Kanzleien“ · <code>!begriff</code> = jede Erwähnung zählt · <code>#</code> = Kommentar)</small>
+      <textarea name="req_rules" rows="12"><?= h(setting('req_rules')) ?></textarea></label>
+    <label>Höchstens so viele Jahre Berufserfahrung verlangt <small>(leer = egal; z. B. 5 → „mind. 7 Jahre Erfahrung“ fliegt raus)</small>
+      <input type="number" name="max_years" min="0" max="30" value="<?= h(setting('max_years')) ?>" placeholder="egal"></label>
+    <p class="hint">Ideen: <code>sap fi/co</code>, <code>pmp certification</code>, <code>medizinprodukte</code>, <code>banking</code>,
+      <code>versicherung</code>, <code>security clearance</code>, <code>c1 französisch</code></p>
     <button class="btn primary">Speichern &amp; neu bewerten</button>
   </form>
 </section>

@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     reasons       TEXT,                          -- JSON
     language      TEXT,                          -- erkannte Anzeigensprache (de/en/es/…)
     lang_ok       INTEGER NOT NULL DEFAULT 1,    -- 0 = andere Sprache bzw. verlangt andere Sprache
+    req_ok        INTEGER NOT NULL DEFAULT 1,    -- 0 = Anforderungs-Filter schlägt an
     manual_verdict TEXT,
     starred       INTEGER NOT NULL DEFAULT 0,
     hidden        INTEGER NOT NULL DEFAULT 0
@@ -75,4 +76,12 @@ CREATE TABLE IF NOT EXISTS runs (
     error       TEXT
 );
 SQL);
+    // Spalten nachrüsten, falls die Datenbank aus einer älteren Version stammt
+    $cols = array_column($pdo->query('PRAGMA table_info(jobs)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('req_ok', $cols, true)) {
+        $pdo->exec('ALTER TABLE jobs ADD COLUMN req_ok INTEGER NOT NULL DEFAULT 1');
+    }
 }
+
+/** Jobs, die alle Filter bestehen – oder von Hand als passend markiert wurden */
+const SQL_PASSES_FILTERS = "(COALESCE(manual_verdict, '') = 'remote' OR (lang_ok = 1 AND req_ok = 1))";

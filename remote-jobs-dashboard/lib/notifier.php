@@ -33,7 +33,7 @@ function run_notifications(?callable $log = null): int
 function jobs_for_subscription(array $sub, int $since, int $limit = 50): array
 {
     $verdicts = $sub['min_verdict'] === 'check' ? ['remote', 'check'] : ['remote'];
-    $sql = "SELECT * FROM jobs WHERE duplicate_of IS NULL AND hidden = 0 AND lang_ok = 1
+    $sql = "SELECT * FROM jobs WHERE duplicate_of IS NULL AND hidden = 0 AND " . SQL_PASSES_FILTERS . "
             AND first_seen > ? AND COALESCE(manual_verdict, verdict) IN (" . implode(',', array_fill(0, count($verdicts), '?')) . ")
             ORDER BY COALESCE(manual_verdict, verdict) = 'remote' DESC, first_seen DESC";
     $st = db()->prepare($sql);

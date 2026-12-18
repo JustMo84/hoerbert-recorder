@@ -17,6 +17,7 @@ und per **E-Mail** über neue Treffer informiert.
 | 🏢 Hybrid / Vor Ort | Aussortiert (z. B. „2 Tage im Büro“, „bis zu 60 % Homeoffice“, „Pendelentfernung“) |
 | 🌍 Region passt nicht | z. B. „US only“, „must be located in the UK“, US-Staatsbürgerschaft |
 | 🗣️ Andere Sprache | Anzeige auf Französisch/Niederländisch/… oder andere Sprache wird verlangt |
+| 🎓 Anforderungen passen nicht | verlangt z. B. „3 Jahre Erfahrung in Kanzleien“ oder mehr Berufsjahre als eingestellt |
 | ★ Merkliste / 🙈 Ausgeblendet | eigene Markierungen |
 
 Bei jedem Job zeigt **„Warum?“** die genaue Fundstelle aus der Anzeige – man sieht also sofort,
@@ -25,6 +26,18 @@ Bei jedem Job zeigt **„Warum?“** die genaue Fundstelle aus der Anzeige – m
 
 Besonderheit Kanaren: Viele Firmen schließen die Kanarischen Inseln aus (eigenes Steuergebiet,
 außerhalb des EU-Mehrwertsteuerraums). Solche Anzeigen bekommen ein rotes **„⚠️ Kanaren ausgeschlossen“**.
+
+### Anforderungs-Filter (Einstellungen → 🎓)
+Sortiert Jobs aus, die etwas **voraussetzen**, das nicht passt. Frei anpassbar:
+- **Ausschluss-Begriffe**, einer pro Zeile (voreingestellt: Kanzlei, law firm, legal industry, Rechtsanwalt, Steuerberatung …).
+  Ein Job fliegt nur raus, wenn der Begriff bei den *Anforderungen* steht („3+ years of experience in a law firm“,
+  Abschnitt „Dein Profil“/„Requirements“). Steht er unter „Nice to have“/„von Vorteil“/„idealerweise“,
+  bleibt der Job drin und bekommt nur einen Hinweis. „Wir entwickeln Software für Kanzleien“ zählt nicht.
+- `!begriff` = jede Erwähnung zählt (z. B. `!steuerkanzlei`, um solche Arbeitgeber ganz auszuschließen).
+- **Maximal verlangte Berufserfahrung** (optional): erkennt „mindestens sieben Jahre Berufserfahrung“,
+  „8+ years of experience“, „5 años de experiencia“; bei „3–5 Jahre“ zählt die 3.
+
+Mit ✅ holt man einen aussortierten Job trotzdem in die Liste.
 
 ### So erkennt es „versteckte“ Hybrid-Jobs
 Der Anzeigentext wird auf Deutsch, Englisch und Spanisch nach Mustern durchsucht, z. B.:
@@ -93,6 +106,7 @@ oder den Ordner `data/` außerhalb des Web-Verzeichnisses ablegen und `RJD_DB` s
 ## Entwicklung / Tests
 ```bash
 php tests/classifier_test.php          # Tests der Hybrid-/Region-/Spracherkennung
+php tests/requirements_test.php        # Tests des Anforderungs-Filters
 php tools/seed_demo.php                # Beispiel-Jobs anlegen (ohne Internet)
 php -S localhost:8000                  # lokal starten
 ```

@@ -9,6 +9,7 @@ $tabs = [
     'hybrid'  => '🏢 Hybrid / Vor Ort',
     'region'  => '🌍 Region passt nicht',
     'lang'    => '🗣️ Andere Sprache',
+    'req'     => '🎓 Anforderungen passen nicht',
     'starred' => '★ Merkliste',
     'hidden'  => '🙈 Ausgeblendet',
 ];
@@ -21,12 +22,14 @@ $per    = 40;
 
 $V = 'COALESCE(manual_verdict, verdict)';
 $base = 'duplicate_of IS NULL';
+$F = SQL_PASSES_FILTERS;
 $tabWhere = [
-    'remote'  => "hidden = 0 AND lang_ok = 1 AND $V = 'remote'",
-    'check'   => "hidden = 0 AND lang_ok = 1 AND $V = 'check'",
-    'hybrid'  => "hidden = 0 AND lang_ok = 1 AND $V = 'hybrid'",
-    'region'  => "hidden = 0 AND lang_ok = 1 AND $V = 'region'",
-    'lang'    => "hidden = 0 AND lang_ok = 0",
+    'remote'  => "hidden = 0 AND $F AND $V = 'remote'",
+    'check'   => "hidden = 0 AND $F AND $V = 'check'",
+    'hybrid'  => "hidden = 0 AND $F AND $V = 'hybrid'",
+    'region'  => "hidden = 0 AND $F AND $V = 'region'",
+    'lang'    => "hidden = 0 AND NOT $F AND lang_ok = 0",
+    'req'     => "hidden = 0 AND NOT $F AND lang_ok = 1 AND req_ok = 0",
     'starred' => "starred = 1",
     'hidden'  => "hidden = 1",
 ];
@@ -102,6 +105,8 @@ page_header('Jobs', 'index.php');
 
 <?php if ($tab === 'check'): ?>
   <p class="hint">Hier landen Jobs ohne Hybrid-Hinweise, aber auch ohne klare „100 % remote“-Aussage. Mit den Buttons kannst du sie einsortieren – das Dashboard merkt sich das.</p>
+<?php elseif ($tab === 'req'): ?>
+  <p class="hint">Diese Jobs verlangen etwas, das laut <a href="settings.php#requirements">Anforderungs-Filter</a> nicht passt (z. B. Kanzlei-Erfahrung oder zu viele Berufsjahre). Mit ✅ holst du einen Job trotzdem in die Liste.</p>
 <?php elseif ($tab === 'hybrid' || $tab === 'region' || $tab === 'lang'): ?>
   <p class="hint">Aussortierte Jobs – nur zur Kontrolle. Unter „Warum?“ steht jeweils die Fundstelle aus der Anzeige.</p>
 <?php endif ?>
@@ -132,6 +137,7 @@ page_header('Jobs', 'index.php');
         <div class="badges">
           <span class="badge verdict v-<?= h($v) ?>"><?= h(VERDICTS[$v] ?? $v) ?><?= $j['manual_verdict'] ? ' (manuell)' : '' ?></span>
           <?php if ($canary): ?><span class="badge danger">⚠️ Kanaren ausgeschlossen</span><?php endif ?>
+          <?php if (!$j['req_ok']): ?><span class="badge danger">🎓 Anforderung passt nicht</span><?php endif ?>
           <?php if ($j['language']): ?><span class="badge lang"><?= strtoupper(h($j['language'])) ?></span><?php endif ?>
           <?php foreach ($sources as $s): ?><span class="badge src"><?= h(SOURCES[$s]['name'] ?? $s) ?></span><?php endforeach ?>
         </div>
@@ -141,7 +147,7 @@ page_header('Jobs', 'index.php');
         <input type="hidden" name="id" value="<?= (int)$j['id'] ?>">
         <input type="hidden" name="back" value="<?= h($_SERVER['REQUEST_URI'] ?? 'index.php') ?>">
         <button name="a" value="star" class="icon<?= $j['starred'] ? ' on' : '' ?>" title="Merken">★</button>
-        <?php if ($v !== 'remote'): ?><button name="a" value="remote" class="icon" title="Ist 100 % remote">✅</button><?php endif ?>
+        <?php if ($v !== 'remote' || (!$j['manual_verdict'] && (!$j['lang_ok'] || !$j['req_ok']))): ?><button name="a" value="remote" class="icon" title="Ist 100 % remote">✅</button><?php endif ?>
         <?php if ($v !== 'hybrid'): ?><button name="a" value="hybrid" class="icon" title="Ist hybrid / nicht passend">🏢</button><?php endif ?>
         <?php if ($j['manual_verdict']): ?><button name="a" value="reset" class="icon" title="Automatische Bewertung wiederherstellen">↺</button><?php endif ?>
         <button name="a" value="<?= $j['hidden'] ? 'unhide' : 'hide' ?>" class="icon" title="<?= $j['hidden'] ? 'Wieder einblenden' : 'Ausblenden' ?>"><?= $j['hidden'] ? '👁' : '✕' ?></button>
